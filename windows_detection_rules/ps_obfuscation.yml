@@ -1,0 +1,31 @@
+title: Powershell Commands Obfuscation
+id: 7a8b9c10-1234-4567-8901-123456789abc # Rule ID here
+status: test # Rule development status: test, stable, deprecated
+description: Detects the use of obfuscated PowerShell commands # A short description of the rule
+references: # References to external resources, such as MITRE ATT&CK techniques or blog posts to help analysts understand the context of the rule
+    - https://attack.mitre.org/techniques/T1027/010/
+    - https://www.danielbohannon.com/blog-1/2017/3/12/powershell-execution-argument-obfuscation-how-it-can-make-detection-easier 
+author: José Vitor Miranda
+date: 2026-11-19
+modified: 2026-11-19
+tags: # Tags to help analysts understand the context of the rule
+    - attack.t1059.001
+    - attack.execution
+logsource: # From where the events are collected, such as a specific log source or a combination of log sources
+    category: process_creation # The category of the log source, such as process_creation, network_traffic, or file_modification
+    product: windows #  Windows, linux, macos, or any other product that the rule applies to
+detection: # The most important part of the rule, describing how to detect the malicious activity
+    selection_image:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_commandline:
+        CommandLine|contains:
+            - '-EncodedCommand'
+            - '-WindowStyle Hidden'
+            - '-ExecutionPolicy Bypass'
+    condition: selection_commandline and selection_image # What needs to be true for the rule to trigger, such as a single selection or a combination of selections
+falsepositives: # Possible false positives, such as legitimate use of obfuscated commands
+    - It may be triggered due to benign system behavior.
+    - Automation tools executing PowerShell with hidden windows.
+level: high
